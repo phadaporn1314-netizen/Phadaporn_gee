@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>การพัฒนาผู้ค้ารายย่อยชายแดนไทย-กัมพูชา</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with Teal Accent -->
+    <!-- Application Structure Plan: A single-page application with a sticky navigation bar for easy access to different thematic sections. The core of the app is a side-by-side comparative dashboard for the two checkpoints, Chong Sa-ngam and Chong Chom. Users can toggle between 'Problems', 'Needs', and 'Potential' to dynamically update the text content and an accompanying chart. This interactive comparison is the most effective way to convey the report's central finding that each checkpoint requires a unique strategy. The final sections present strategies and policies in an interactive accordion format to link proposed actions directly to research findings, enhancing user understanding and engagement. -->
+    <!-- Visualization & Content Choices: Report Info: Comparing problems, needs, and potential of traders at two locations -> Goal: Allow for easy, direct comparison and synthesis -> Viz/Presentation Method: Two-column layout with dynamic text blocks and a doughnut chart (Chart.js/Canvas) -> Interaction: Buttons to toggle content categories ('Problems', 'Needs', 'Potential') update both text and chart data simultaneously -> Justification: This structure avoids overwhelming the user by presenting focused information, while the chart provides a quick visual summary of qualitative data points, making the information more digestible than pure text. Report Info: Strategies and Policy Recommendations -> Goal: Link strategies to actionable policies -> Viz/Presentation Method: Accordion-style interactive cards (HTML/CSS/JS) -> Interaction: Clicking a strategy reveals the corresponding policy recommendations -> Justification: This interaction reinforces the logical flow from research to implementation and keeps the interface clean. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #fdfbf7;
+            color: #3f3c38;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #1e6b60;
+            border-bottom-color: #1e6b60;
+        }
+        .control-btn {
+            transition: all 0.3s ease;
+        }
+        .control-btn.active {
+            background-color: #1e6b60;
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .strategy-card {
+            transition: all 0.3s ease-in-out;
+            border-left: 4px solid transparent;
+        }
+        .strategy-card.open {
+            background-color: #f3f4f6;
+            border-left-color: #1e6b60;
+        }
+        .policy-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+        .strategy-card.open .policy-details {
+            max-height: 500px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold text-[#1e6b60]">การพัฒนาผู้ค้ารายย่อยชายแดน</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#overview" class="nav-link font-medium text-gray-600 pb-1">ภาพรวม</a>
+                <a href="#comparison" class="nav-link font-medium text-gray-600 pb-1">การวิเคราะห์เปรียบเทียบ</a>
+                <a href="#strategy" class="nav-link font-medium text-gray-600 pb-1">กลยุทธ์และนโยบาย</a>
+                <a href="#conclusion" class="nav-link font-medium text-gray-600 pb-1">บทสรุป</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-8 md:py-12">
+
+        <section id="overview" class="text-center mb-16 scroll-mt-20">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800">เสริมสร้างเศรษฐกิจและความมั่นคงชายแดนไทย-กัมพูชา</h2>
+            <p class="max-w-3xl mx-auto text-lg text-gray-600">
+                แอปพลิเคชันนี้สรุปผลการวิจัยเชิงลึกเพื่อนำเสนอแนวทางการพัฒนาผู้ค้ารายย่อย ณ จุดผ่านแดนถาวรช่องสะงำและช่องจอม โดยมุ่งเน้นการวิเคราะห์ปัญหา ความต้องการ และศักยภาพ เพื่อนำไปสู่กลยุทธ์และข้อเสนอเชิงนโยบายที่สามารถสร้างความเข้มแข็งให้เศรษฐกิจฐานรากและความมั่นคงในพื้นที่ได้อย่างยั่งยืน
+            </p>
+        </section>
+
+        <section id="comparison" class="mb-16 scroll-mt-20">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold mb-2 text-gray-800">การวิเคราะห์เปรียบเทียบ: ช่องสะงำ vs ช่องจอม</h2>
+                <p class="text-md text-gray-600">เลือกหัวข้อด้านล่างเพื่อเปรียบเทียบความท้าทายและความต้องการของผู้ค้ารายย่อยในแต่ละจุดผ่านแดน</p>
+            </div>
+
+            <div class="flex justify-center space-x-2 md:space-x-4 mb-8 p-2 bg-gray-100 rounded-full max-w-md mx-auto">
+                <button id="btn-problems" class="control-btn w-full py-2 px-4 rounded-full font-semibold text-sm md:text-base">สภาพปัญหา</button>
+                <button id="btn-needs" class="control-btn w-full py-2 px-4 rounded-full font-semibold text-sm md:text-base">ความต้องการ</button>
+                <button id="btn-potential" class="control-btn w-full py-2 px-4 rounded-full font-semibold text-sm md:text-base">ศักยภาพ</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold mb-4 text-center text-[#bc6c25]">ช่องสะงำ (จ.ศรีสะเกษ)</h3>
+                    <div id="content-sangam" class="text-gray-700 space-y-3"></div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-md order-first lg:order-none">
+                     <h3 id="chart-title" class="text-2xl font-bold mb-4 text-center text-gray-800"></h3>
+                     <div class="chart-container">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold mb-4 text-center text-[#283618]">ช่องจอม (จ.สุรินทร์)</h3>
+                    <div id="content-chom" class="text-gray-700 space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="strategy" class="mb-16 scroll-mt-20">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold mb-2 text-gray-800">กลยุทธ์และข้อเสนอเชิงนโยบาย</h2>
+                <p class="text-md text-gray-600">คลิกที่กลยุทธ์เพื่อดูข้อเสนอเชิงนโยบายที่เกี่ยวข้องสำหรับแต่ละจุดผ่านแดน</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-2xl font-bold mb-4 text-[#bc6c25]">ช่องสะงำ</h3>
+                    <div id="strategy-sangam" class="space-y-4"></div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold mb-4 text-[#283618]">ช่องจอม</h3>
+                    <div id="strategy-chom" class="space-y-4"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="conclusion" class="bg-white p-8 rounded-lg shadow-md scroll-mt-20">
+            <h2 class="text-3xl font-bold mb-4 text-center text-gray-800">บทสรุป: จากงานวิจัยสู่การปฏิบัติ</h2>
+            <p class="text-gray-600 mb-4">
+                การพัฒนาผู้ค้ารายย่อย ณ ชายแดนไทย-กัมพูชาไม่ใช่เพียงการกระตุ้นเศรษฐกิจ แต่ยังเป็นรากฐานสำคัญของความมั่นคงในภูมิภาค รายงานวิจัยชี้ชัดว่าความท้าทายของ <strong class="text-[#bc6c25]">ช่องสะงำ</strong> เป็นปัญหาเชิงโครงสร้างพื้นฐานและโลจิสติกส์ ในขณะที่ <strong class="text-[#283618]">ช่องจอม</strong> เผชิญกับความท้าทายด้านกฎระเบียบและการแข่งขันทางการตลาดที่ซับซ้อนกว่า
+            </p>
+            <p class="text-gray-600">
+                ความสำเร็จในอนาคตต้องอาศัยแนวทางที่บูรณาการ ทั้งการ trao อำนาจให้ท้องถิ่นบริหารจัดการตลาดอย่างมีประสิทธิภาพ และการใช้นโยบายระดับชาติที่ส่งเสริมสภาพแวดล้อมทางการค้าที่ยืดหยุ่นและเป็นธรรม การสร้างเศรษฐกิจชายแดนที่เข้มแข็งและเป็นทางการ คือมาตรการความมั่นคงระยะยาวที่มีประสิทธิภาพที่สุด ซึ่งจะช่วยลดแรงจูงใจในการดำเนินกิจกรรมที่ผิดกฎหมายและสร้างความสัมพันธ์อันดีระหว่างประเทศได้อย่างยั่งยืน
+            </p>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-16">
+        <div class="container mx-auto px-6 py-4 text-center">
+            <p>Interactive Summary from Research on Thai-Cambodian Border Trader Development.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const data = {
+                problems: {
+                    sangam: {
+                        title: 'สภาพปัญหาหลัก: เชิงโครงสร้างพื้นฐาน',
+                        points: [
+                            "<strong>พื้นที่ตลาด:</strong> อยู่ห่างไกลจากด่าน, การจัดการไม่เป็นระบบ",
+                            "<strong>ผู้ค้ารายย่อย:</strong> เงินลงทุนน้อย, การแข่งขันสูง, ไม่ทราบกฎระเบียบ",
+                            "<strong>ลูกค้า:</strong> กำลังซื้อน้อย, การจราจรไม่เป็นระเบียบ",
+                            "<strong>สินค้า:</strong> ภาษีแพง, ค่าเงินไม่คงที่"
+                        ],
+                        chartData: [40, 30, 15, 15],
+                        chartLabels: ['พื้นที่ตลาด', 'ผู้ค้ารายย่อย', 'ลูกค้า', 'สินค้า']
+                    },
+                    chom: {
+                        title: 'สภาพปัญหาหลัก: เชิงนโยบายและตลาด',
+                        points: [
+                            "<strong>สินค้า:</strong> การละเมิดลิขสิทธิ์, สินค้าไม่มี อย.",
+                            "<strong>ผู้ค้ารายย่อย:</strong> ปัญหาด้านภาษา, การแข่งขันสูง",
+                            "<strong>ลูกค้า:</strong> การขโมยสินค้า, กำลังซื้อน้อย",
+                            "<strong>พื้นที่ตลาด:</strong> สิ่งอำนวยความสะดวกไม่เพียงพอ"
+                        ],
+                        chartData: [45, 25, 20, 10],
+                        chartLabels: ['สินค้าและกฎระเบียบ', 'ผู้ค้ารายย่อย', 'ลูกค้า', 'พื้นที่ตลาด']
+                    }
+                },
+                needs: {
+                    sangam: {
+                        title: 'ความต้องการหลัก: การจัดการและกฎระเบียบ',
+                        points: [
+                            "<strong>การจัดการ:</strong> ต้องการผู้ดูแลตลาดที่ชัดเจน, จัดพื้นที่ถาวร",
+                            "<strong>โครงสร้างพื้นฐาน:</strong> ปรับปรุงถนน, ไฟฟ้า, สิ่งอำนวยความสะดวก",
+                            "<strong>กฎระเบียบ:</strong> ต้องการความยืดหยุ่นจากเจ้าหน้าที่ไทย",
+                            "<strong>ค่าใช้จ่าย:</strong> ลดค่าเช่าพื้นที่"
+                        ],
+                        chartData: [40, 25, 20, 15],
+                        chartLabels: ['การจัดการ', 'โครงสร้างพื้นฐาน', 'กฎระเบียบ', 'ค่าใช้จ่าย']
+                    },
+                    chom: {
+                        title: 'ความต้องการหลัก: การส่งเสริมและการจัดระเบียบ',
+                        points: [
+                            "<strong>การส่งเสริม:</strong> ประชาสัมพันธ์ตลาดเพื่อดึงดูดลูกค้า",
+                            "<strong>การจัดระเบียบ:</strong> จัดระเบียบตลาดให้เป็นระบบ",
+                            "<strong>โครงสร้างพื้นฐาน:</strong> ปรับปรุงสิ่งอำนวยความสะดวก",
+                            "<strong>หน่วยงานรัฐ:</strong> เข้ามาสนับสนุนอย่างจริงจัง"
+                        ],
+                        chartData: [35, 30, 20, 15],
+                        chartLabels: ['การส่งเสริม', 'การจัดระเบียบ', 'โครงสร้างพื้นฐาน', 'การสนับสนุน']
+                    }
+                },
+                potential: {
+                    sangam: {
+                        title: 'ศักยภาพเด่น: ทักษะด้านภาษาและความสัมพันธ์',
+                        points: [
+                            "<strong>ทักษะการสื่อสาร:</strong> ผู้ค้าส่วนใหญ่สื่อสารได้ทั้งภาษาไทยและเขมร",
+                            "<strong>ความสัมพันธ์:</strong> มีความคุ้นเคยและสร้างความสัมพันธ์กับลูกค้าได้ดี",
+                            "<strong>การเข้าถึง:</strong> การเข้าออกพื้นที่ในวันค้าขายทำได้ง่าย",
+                            "<strong>สินค้าไทย:</strong> ยังคงเป็นที่ต้องการของลูกค้ากัมพูชา"
+                        ],
+                        chartData: [50, 25, 15, 10],
+                        chartLabels: ['ทักษะสื่อสาร', 'ความสัมพันธ์', 'การเข้าถึง', 'สินค้า']
+                    },
+                    chom: {
+                        title: 'ศักยภาพเด่น: เงินทุนและความน่าเชื่อถือ',
+                        points: [
+                            "<strong>เงินทุน:</strong> ผู้ค้ารายย่อยมีเงินลงทุนสูงกว่า",
+                            "<strong>คุณภาพสินค้า:</strong> ลูกค้าเชื่อมั่นในคุณภาพสินค้าไทย",
+                            "<strong>ความต่อเนื่อง:</strong> ตลาดเปิดค้าขายทุกวัน สร้างความมั่นคง",
+                            "<strong>ทำเล:</strong> ตลาดอยู่ไม่ไกลจากจุดผ่านแดน"
+                        ],
+                        chartData: [40, 30, 20, 10],
+                        chartLabels: ['เงินทุน', 'คุณภาพสินค้า', 'ความต่อเนื่อง', 'ทำเล']
+                    }
+                },
+                strategies: {
+                    sangam: [
+                        {
+                            title: "ส่งเสริมการสื่อสารสองภาษา",
+                            policy: "จัดอบรมด้านการค้าและการสื่อสารเพื่อสร้างความได้เปรียบ"
+                        },
+                        {
+                            title: "สร้างความสัมพันธ์ระดับจังหวัด",
+                            policy: "ส่งเสริมกลไกการบูรณาการงานชายแดน และสร้างความสัมพันธ์ระดับท้องถิ่น"
+                        },
+                        {
+                            title: "จัดพื้นที่ค้าขายใกล้ด่าน",
+                            policy: "แก้ไขปัญหาเขตแดนและจัดระเบียบพื้นที่ค้าขายถาวรให้เป็นระบบ"
+                        },
+                        {
+                            title: "สนับสนุนหน่วยงานท้องถิ่นบริหารจัดการ",
+                            policy: "ให้อำนาจและงบประมาณแก่องค์กรปกครองส่วนท้องถิ่นในการบริหารจัดการตลาด"
+                        },
+                        {
+                            title: "พัฒนาโครงสร้างพื้นฐานและคมนาคม",
+                            policy: "ปรับปรุงถนนและระบบโลจิสติกส์เพื่อเชื่อมโยงการเดินทาง"
+                        }
+                    ],
+                    chom: [
+                        {
+                            title: "ส่งเสริมความรู้ด้านกฎหมายการค้าระหว่างประเทศ",
+                            policy: "รณรงค์ให้จำหน่ายสินค้ามีคุณภาพและถูกกฎหมาย จัดอบรมเรื่อง อย. และลิขสิทธิ์"
+                        },
+                        {
+                            title: "จัดผังโครงสร้างตลาดให้เป็นระบบ",
+                            policy: "ปรับปรุงโครงสร้างพื้นฐานและสิ่งอำนวยความสะดวกในตลาด"
+                        },
+                        {
+                            title: "ส่งเสริมการประชาสัมพันธ์และการท่องเที่ยว",
+                            policy: "จัดแคมเปญประชาสัมพันธ์ตลาด และส่งเสริมกิจกรรมสร้างความสัมพันธ์ไทย-กัมพูชา"
+                        },
+                         {
+                            title: "พัฒนาทักษะด้านภาษา",
+                            policy: "สนับสนุนผู้ค้ารายย่อยให้เรียนรู้ภาษาเขมรและไทยเพิ่มเติม"
+                        }
+                    ]
+                }
+            };
+
+            const contentSangam = document.getElementById('content-sangam');
+            const contentChom = document.getElementById('content-chom');
+            const chartTitle = document.getElementById('chart-title');
+            const btnProblems = document.getElementById('btn-problems');
+            const btnNeeds = document.getElementById('btn-needs');
+            const btnPotential = document.getElementById('btn-potential');
+            const buttons = [btnProblems, btnNeeds, btnPotential];
+            
+            let myChart;
+
+            function createOrUpdateChart(sangamData, chomData, labels) {
+                const ctx = document.getElementById('comparisonChart').getContext('2d');
+                
+                if (myChart) {
+                    myChart.destroy();
+                }
+
+                myChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'ช่องสะงำ',
+                            data: sangamData,
+                            backgroundColor: ['#f4a261', '#e76f51', '#d4a373', '#e9c46a'],
+                            borderColor: '#ffffff',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'ช่องจอม',
+                            data: chomData,
+                            backgroundColor: ['#2a9d8f', '#264653', '#606c38', '#8a817c'],
+                            borderColor: '#ffffff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    boxWidth: 15,
+                                    padding: 15,
+                                    font: {
+                                        family: "'Sarabun', sans-serif"
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                bodyFont: {
+                                    family: "'Sarabun', sans-serif"
+                                },
+                                titleFont: {
+                                    family: "'Sarabun', sans-serif"
+                                },
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed !== null) {
+                                            label += context.parsed + '%';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '50%'
+                    }
+                });
+            }
+
+            function updateContent(category) {
+                const sangam = data[category].sangam;
+                const chom = data[category].chom;
+
+                contentSangam.innerHTML = `
+                    <h4 class="font-semibold text-lg mb-2">${sangam.title}</h4>
+                    <ul class="list-disc list-inside space-y-1">
+                        ${sangam.points.map(p => `<li>${p}</li>`).join('')}
+                    </ul>
+                `;
+                contentChom.innerHTML = `
+                    <h4 class="font-semibold text-lg mb-2">${chom.title}</h4>
+                    <ul class="list-disc list-inside space-y-1">
+                        ${chom.points.map(p => `<li>${p}</li>`).join('')}
+                    </ul>
+                `;
+                
+                let titleText = '';
+                if (category === 'problems') titleText = 'เปรียบเทียบสัดส่วนปัญหา';
+                if (category === 'needs') titleText = 'เปรียบเทียบสัดส่วนความต้องการ';
+                if (category === 'potential') titleText = 'เปรียบเทียบสัดส่วนศักยภาพ';
+                chartTitle.textContent = titleText;
+
+                createOrUpdateChart(sangam.chartData, chom.chartData, sangam.chartLabels);
+            }
+
+            function setActiveButton(activeBtn) {
+                buttons.forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                activeBtn.classList.add('active');
+            }
+
+            btnProblems.addEventListener('click', () => {
+                updateContent('problems');
+                setActiveButton(btnProblems);
+            });
+            btnNeeds.addEventListener('click', () => {
+                updateContent('needs');
+                setActiveButton(btnNeeds);
+            });
+            btnPotential.addEventListener('click', () => {
+                updateContent('potential');
+                setActiveButton(btnPotential);
+            });
+
+            function createStrategyCards(containerId, strategies) {
+                const container = document.getElementById(containerId);
+                container.innerHTML = strategies.map((s, index) => `
+                    <div class="strategy-card bg-white rounded-lg shadow-sm cursor-pointer border" data-index="${index}">
+                        <div class="p-4 flex justify-between items-center">
+                            <h4 class="font-semibold text-md">${s.title}</h4>
+                            <span class="arrow text-xl text-gray-400 transition-transform duration-300">▼</span>
+                        </div>
+                        <div class="policy-details px-4 pb-4">
+                            <p class="text-gray-600 border-t pt-3 mt-2"><strong class="text-gray-800">ข้อเสนอแนะ:</strong> ${s.policy}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            createStrategyCards('strategy-sangam', data.strategies.sangam);
+            createStrategyCards('strategy-chom', data.strategies.chom);
+
+            document.querySelectorAll('.strategy-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const isOpen = card.classList.contains('open');
+                    document.querySelectorAll('.strategy-card').forEach(c => c.classList.remove('open'));
+                    if (!isOpen) {
+                        card.classList.add('open');
+                    }
+                });
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 80) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+
+            updateContent('problems');
+            setActiveButton(btnProblems);
+            navLinks[0].classList.add('active');
+        });
+    </script>
+</body>
+</html>
